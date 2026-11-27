@@ -57,6 +57,8 @@ type (
 		CountTokensTracer() CountTokensTracer
 		// ConverseTracer creates spans for Bedrock Converse requests.
 		ConverseTracer() ConverseTracer
+		// InvokeModelTracer creates spans for Bedrock InvokeModel requests.
+		InvokeModelTracer() InvokeModelTracer
 		// MCPTracer creates spans for MCP requests.
 		MCPTracer() MCPTracer
 		// Shutdown shuts down the tracer, flushing any buffered spans.
@@ -113,6 +115,8 @@ type (
 	CountTokensTracer = RequestTracer[anthropicschema.CountTokensRequest, anthropicschema.CountTokensResponse, struct{}]
 	// ConverseTracer creates spans for Bedrock Converse requests.
 	ConverseTracer = RequestTracer[awsbedrockschema.ConverseRequest, awsbedrockschema.ConverseResponse, awsbedrockschema.ConverseStreamEvent]
+	// InvokeModelTracer creates spans for Bedrock InvokeModel requests.
+	InvokeModelTracer = RequestTracer[awsbedrockschema.InvokeModelRequest, awsbedrockschema.InvokeModelResponse, awsbedrockschema.InvokeModelStreamChunk]
 )
 
 type (
@@ -160,6 +164,8 @@ type (
 	CountTokensSpan = Span[anthropicschema.CountTokensResponse, struct{}]
 	// ConverseSpan represents a Bedrock Converse request span.
 	ConverseSpan = Span[awsbedrockschema.ConverseResponse, awsbedrockschema.ConverseStreamEvent]
+	// InvokeModelSpan represents a Bedrock InvokeModel request span.
+	InvokeModelSpan = Span[awsbedrockschema.InvokeModelResponse, awsbedrockschema.InvokeModelStreamChunk]
 )
 
 type (
@@ -221,6 +227,8 @@ type (
 	CountTokensRecorder = SpanRecorder[anthropicschema.CountTokensRequest, anthropicschema.CountTokensResponse, struct{}]
 	// ConverseRecorder records attributes to a span according to a semantic convention.
 	ConverseRecorder = SpanRecorder[awsbedrockschema.ConverseRequest, awsbedrockschema.ConverseResponse, awsbedrockschema.ConverseStreamEvent]
+	// InvokeModelRecorder records attributes to a span according to a semantic convention.
+	InvokeModelRecorder = SpanRecorder[awsbedrockschema.InvokeModelRequest, awsbedrockschema.InvokeModelResponse, awsbedrockschema.InvokeModelStreamChunk]
 )
 
 // Backend describes the upstream a request was routed to. It is deliberately a
@@ -343,6 +351,11 @@ func (NoopTracing) ConverseTracer() ConverseTracer {
 	return NoopConverseTracer{}
 }
 
+// InvokeModelTracer implements Tracing.InvokeModelTracer.
+func (NoopTracing) InvokeModelTracer() InvokeModelTracer {
+	return NoopInvokeModelTracer{}
+}
+
 // Shutdown implements Tracing.Shutdown.
 func (NoopTracing) Shutdown(context.Context) error {
 	return nil
@@ -383,6 +396,8 @@ type (
 	NoopCountTokensTracer = NoopTracer[anthropicschema.CountTokensRequest, anthropicschema.CountTokensResponse, struct{}]
 	// NoopConverseTracer implements ConverseTracer.
 	NoopConverseTracer = NoopTracer[awsbedrockschema.ConverseRequest, awsbedrockschema.ConverseResponse, awsbedrockschema.ConverseStreamEvent]
+	// NoopInvokeModelTracer implements InvokeModelTracer.
+	NoopInvokeModelTracer = NoopTracer[awsbedrockschema.InvokeModelRequest, awsbedrockschema.InvokeModelResponse, awsbedrockschema.InvokeModelStreamChunk]
 )
 
 // StartSpanAndInjectHeaders implements RequestTracer.StartSpanAndInjectHeaders.
