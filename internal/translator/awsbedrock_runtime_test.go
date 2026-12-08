@@ -17,11 +17,19 @@ import (
 )
 
 func TestAWSBedrockRuntimeRequestHeaders(t *testing.T) {
-	headers := awsBedrockRuntimeRequestHeaders([]byte(`{"a":1}`), "arn:aws:bedrock:r:1:inference-profile/p", awsbedrock.ModelActionInvoke)
+	headers, err := awsBedrockRuntimeRequestHeaders([]byte(`{"a":1}`), "arn:aws:bedrock:r:1:inference-profile/p", awsbedrock.ModelActionInvoke)
+	require.NoError(t, err)
 	require.Equal(t, []internalapi.Header{
 		{pathHeaderName, "/model/arn:aws:bedrock:r:1:inference-profile%2Fp/invoke"},
 		{contentLengthHeaderName, "7"},
 	}, headers)
+}
+
+func TestAWSBedrockRuntimeRequestHeaders_RejectsDotSegmentModel(t *testing.T) {
+	for _, model := range []string{"", ".", ".."} {
+		_, err := awsBedrockRuntimeRequestHeaders(nil, model, awsbedrock.ModelActionInvoke)
+		require.ErrorIs(t, err, internalapi.ErrInvalidRequestBody, model)
+	}
 }
 
 func decodedPayloads(s *awsEventStream, parts ...[]byte) []string {

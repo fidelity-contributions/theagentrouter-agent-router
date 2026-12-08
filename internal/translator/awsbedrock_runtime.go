@@ -9,7 +9,6 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
-	"net/url"
 	"strconv"
 
 	"github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream"
@@ -28,11 +27,15 @@ var awsBedrockRuntimeRemovedHeaders = []string{"x-amz-security-token", "x-amz-co
 //
 // Callers must also return raw itself as the new body even though it is unchanged: the AWS auth
 // handler signs whatever body the translator returns, and an empty one would not match what Envoy sends.
-func awsBedrockRuntimeRequestHeaders(raw []byte, model string, action awsbedrock.ModelAction) []internalapi.Header {
-	return []internalapi.Header{
-		{pathHeaderName, fmt.Sprintf("/model/%s/%s", url.PathEscape(model), action)},
-		{contentLengthHeaderName, strconv.Itoa(len(raw))},
+func awsBedrockRuntimeRequestHeaders(raw []byte, model string, action awsbedrock.ModelAction) ([]internalapi.Header, error) {
+	segment, err := modelPathSegment(model)
+	if err != nil {
+		return nil, err
 	}
+	return []internalapi.Header{
+		{pathHeaderName, fmt.Sprintf("/model/%s/%s", segment, action)},
+		{contentLengthHeaderName, strconv.Itoa(len(raw))},
+	}, nil
 }
 
 // maxEventStreamFrame is the largest frame the event stream format allows: a 16 MiB payload,

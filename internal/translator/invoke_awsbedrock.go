@@ -50,7 +50,11 @@ func (t *invokeModelToAWSBedrockTranslator) RequestBody(raw []byte, body *awsbed
 	if t.stream {
 		action = awsbedrock.ModelActionInvokeStream
 	}
-	return awsBedrockRuntimeRequestHeaders(raw, t.requestModel, action), raw, nil
+	headers, err := awsBedrockRuntimeRequestHeaders(raw, t.requestModel, action)
+	if err != nil {
+		return nil, nil, err
+	}
+	return headers, raw, nil
 }
 
 // ResponseHeaders implements [InvokeModelTranslator.ResponseHeaders].

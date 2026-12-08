@@ -266,3 +266,13 @@ func TestInvokeModelToAWSBedrock_ResponseError_IsPassthrough(t *testing.T) {
 	require.Nil(t, headers)
 	require.Nil(t, body)
 }
+
+func TestInvokeModelToAWSBedrock_RequestBody_RejectsDotSegmentModel(t *testing.T) {
+	for _, override := range []string{".", ".."} {
+		t.Run(override, func(t *testing.T) {
+			tr := NewInvokeModelToAWSBedrockTranslator(override)
+			_, _, err := tr.RequestBody([]byte(`{}`), &awsbedrock.InvokeModelRequest{ModelID: "m"}, false)
+			require.ErrorIs(t, err, internalapi.ErrInvalidRequestBody)
+		})
+	}
+}

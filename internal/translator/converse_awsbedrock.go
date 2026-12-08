@@ -47,7 +47,11 @@ func (c *converseToAWSBedrockTranslator) RequestBody(raw []byte, body *awsbedroc
 	if c.stream {
 		action = awsbedrock.ModelActionConverseStream
 	}
-	return awsBedrockRuntimeRequestHeaders(raw, c.requestModel, action), raw, nil
+	headers, err := awsBedrockRuntimeRequestHeaders(raw, c.requestModel, action)
+	if err != nil {
+		return nil, nil, err
+	}
+	return headers, raw, nil
 }
 
 // ResponseHeaders implements [ConverseTranslator.ResponseHeaders].
